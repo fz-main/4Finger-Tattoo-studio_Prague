@@ -1,0 +1,2116 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4Finger Tattoo Studio | Prague</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;900&family=Raleway:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ash: #141414;
+    --charcoal: #1e1e1e;
+    --smoke: #2a2a2a;
+    --gold: #c9a84c;
+    --gold-light: #e8c870;
+    --gold-glow: rgba(201,168,76,0.15);
+    --red: #b91c1c;
+    --red-glow: rgba(185,28,28,0.2);
+    --white: #f5f0e8;
+    --grey: #888;
+    --border: rgba(201,168,76,0.2);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--white);
+    font-family: 'Raleway', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CUSTOM CURSOR ─────────────────────────── */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform .1s, width .2s, height .2s, background .2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform .15s ease, width .3s, height .3s, opacity .3s;
+    opacity: .6;
+  }
+  body:hover .cursor-ring { opacity:.6; }
+
+  /* ── LOADER ───────────────────────────────── */
+  #loader {
+    position: fixed;
+    inset: 0;
+    background: var(--ink);
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  #loader.out { opacity:0; transform: scale(1.05); pointer-events:none; }
+
+  .loader-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(2.5rem, 8vw, 6rem);
+    font-weight: 900;
+    letter-spacing: .05em;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 50%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    opacity: 0;
+    animation: logoReveal 1.2s ease forwards .3s;
+  }
+  .loader-subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(.7rem, 2vw, 1rem);
+    letter-spacing: .5em;
+    color: var(--grey);
+    text-transform: uppercase;
+    margin-top: .8rem;
+    opacity: 0;
+    animation: fadeUp .8s ease forwards .9s;
+  }
+  .loader-line {
+    width: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin-top: 2rem;
+    animation: lineGrow 1.4s ease forwards 1.2s;
+  }
+  .loader-years {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(.6rem,1.5vw,.75rem);
+    letter-spacing: .4em;
+    color: var(--gold);
+    margin-top: 1.2rem;
+    opacity: 0;
+    animation: fadeUp .6s ease forwards 1.8s;
+  }
+
+  @keyframes logoReveal {
+    0% { opacity:0; transform: translateY(30px) scale(.95); }
+    100% { opacity:1; transform: translateY(0) scale(1); }
+  }
+  @keyframes fadeUp {
+    0% { opacity:0; transform: translateY(15px); }
+    100% { opacity:1; transform: translateY(0); }
+  }
+  @keyframes lineGrow {
+    0% { width:0; opacity:0; }
+    50% { opacity:1; }
+    100% { width:200px; opacity:.5; }
+  }
+
+  /* ── NAV ──────────────────────────────────── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 1.2rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(to bottom, rgba(10,10,10,.95), transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(201,168,76,.05);
+    transition: background .4s;
+  }
+  nav.scrolled {
+    background: rgba(10,10,10,.97);
+    border-bottom-color: var(--border);
+  }
+  .nav-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.3rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-decoration: none;
+    letter-spacing: .03em;
+  }
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+    align-items: center;
+  }
+  .nav-links a {
+    font-family: 'Cinzel', serif;
+    font-size: .7rem;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: var(--grey);
+    text-decoration: none;
+    transition: color .3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content:'';
+    position: absolute;
+    bottom: -3px; left:0; width:0; height:1px;
+    background: var(--gold);
+    transition: width .3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width:100%; }
+
+  /* language switcher */
+  .lang-switcher {
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+  }
+  .lang-btn {
+    font-family: 'Cinzel', serif;
+    font-size: .6rem;
+    letter-spacing: .2em;
+    padding: .3rem .6rem;
+    border: 1px solid rgba(201,168,76,.3);
+    background: transparent;
+    color: var(--grey);
+    cursor: pointer;
+    transition: all .3s;
+    text-transform: uppercase;
+  }
+  .lang-btn.active, .lang-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: var(--gold-glow);
+  }
+
+  /* hamburger */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: .5rem;
+  }
+  .hamburger span {
+    display: block;
+    width: 24px; height: 1px;
+    background: var(--gold);
+    transition: all .3s;
+  }
+  .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(4px,4px); }
+  .hamburger.open span:nth-child(2) { opacity:0; }
+  .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(4px,-4px); }
+
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,10,.98);
+    z-index: 999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+  }
+  .mobile-menu.open { display:flex; }
+  .mobile-menu a {
+    font-family: 'Cinzel', serif;
+    font-size: 1.4rem;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: var(--white);
+    text-decoration: none;
+    transition: color .3s;
+  }
+  .mobile-menu a:hover { color: var(--gold); }
+  .mobile-lang {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  /* ── HERO ─────────────────────────────────── */
+  #hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(201,168,76,.04) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 80% 80%, rgba(185,28,28,.06) 0%, transparent 50%),
+      radial-gradient(ellipse 30% 30% at 20% 20%, rgba(201,168,76,.03) 0%, transparent 50%);
+    animation: bgPulse 8s ease-in-out infinite alternate;
+  }
+  @keyframes bgPulse {
+    0% { opacity:.6; }
+    100% { opacity:1; }
+  }
+
+  /* Tattoo ink particles */
+  .particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--gold);
+    opacity: 0;
+    animation: particleFloat linear infinite;
+  }
+
+  @keyframes particleFloat {
+    0% { opacity:0; transform: translateY(0) scale(0); }
+    10% { opacity:.3; transform: translateY(-20px) scale(1); }
+    90% { opacity:.1; }
+    100% { opacity:0; transform: translateY(-120px) scale(0); }
+  }
+
+  /* decorative lines */
+  .deco-line {
+    position: absolute;
+    background: linear-gradient(90deg, transparent, rgba(201,168,76,.15), transparent);
+    height: 1px;
+    width: 100%;
+    pointer-events: none;
+  }
+  .deco-line:nth-child(1) { top: 25%; animation: lineFade 6s ease-in-out infinite; }
+  .deco-line:nth-child(2) { top: 65%; animation: lineFade 6s ease-in-out infinite 3s; }
+  @keyframes lineFade {
+    0%,100% { opacity:0; }
+    50% { opacity:1; }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 2rem;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+  .hero-content.visible {
+    opacity:1;
+    transform: translateY(0);
+  }
+
+  .hero-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(.55rem, 1.5vw, .75rem);
+    letter-spacing: .6em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp .8s ease forwards 2.8s;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(3rem, 12vw, 10rem);
+    font-weight: 900;
+    line-height: .9;
+    letter-spacing: -.02em;
+    background: linear-gradient(135deg, var(--gold) 0%, #fff 40%, var(--gold-light) 60%, var(--gold) 100%);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 4s linear infinite 3s;
+    opacity: 0;
+    animation: heroTitleIn 1.2s ease forwards 3s, shimmer 4s linear infinite 4.5s;
+  }
+
+  @keyframes heroTitleIn {
+    0% { opacity:0; transform: scale(.85) translateY(20px); letter-spacing:.3em; }
+    100% { opacity:1; transform: scale(1) translateY(0); letter-spacing:-.02em; }
+  }
+  @keyframes shimmer {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .hero-sub {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1rem, 3vw, 2rem);
+    letter-spacing: .4em;
+    color: var(--white);
+    opacity: .5;
+    margin-top: .5rem;
+    text-transform: uppercase;
+    animation: fadeUp .8s ease forwards 3.6s;
+    opacity: 0;
+  }
+
+  .hero-tagline {
+    margin-top: 2rem;
+    font-size: clamp(.75rem, 2vw, .9rem);
+    letter-spacing: .15em;
+    color: var(--grey);
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.8;
+    opacity: 0;
+    animation: fadeUp .8s ease forwards 4s;
+  }
+
+  .hero-cta-group {
+    margin-top: 3rem;
+    display: flex;
+    gap: 1.2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp .8s ease forwards 4.4s;
+  }
+
+  .btn-primary {
+    font-family: 'Cinzel', serif;
+    font-size: .7rem;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: var(--ink);
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    position: relative;
+    overflow: hidden;
+    transition: transform .3s, box-shadow .3s;
+  }
+  .btn-primary::before {
+    content:'';
+    position:absolute;
+    inset:0;
+    background: rgba(255,255,255,.2);
+    transform: translateX(-100%);
+    transition: transform .4s ease;
+  }
+  .btn-primary:hover::before { transform: translateX(100%); }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(201,168,76,.4);
+  }
+
+  .btn-outline {
+    font-family: 'Cinzel', serif;
+    font-size: .7rem;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    background: transparent;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all .3s;
+  }
+  .btn-outline:hover {
+    background: var(--gold-glow);
+    box-shadow: 0 0 20px rgba(201,168,76,.2);
+    transform: translateY(-2px);
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .5rem;
+    opacity: 0;
+    animation: fadeUp .8s ease forwards 5s;
+    cursor: pointer;
+  }
+  .hero-scroll span {
+    font-family: 'Cinzel', serif;
+    font-size: .55rem;
+    letter-spacing: .4em;
+    color: var(--grey);
+    text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollBounce 2s ease-in-out infinite;
+  }
+  @keyframes scrollBounce {
+    0%,100% { transform: scaleY(1); opacity:.6; }
+    50% { transform: scaleY(.6); opacity:1; }
+  }
+
+  /* ── SECTIONS SHARED ─────────────────────── */
+  section { padding: 6rem 2rem; position: relative; }
+
+  .section-label {
+    font-family: 'Cinzel', serif;
+    font-size: .6rem;
+    letter-spacing: .6em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .section-label::before {
+    content:'';
+    width: 30px; height: 1px;
+    background: var(--gold);
+    opacity: .5;
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.8rem, 5vw, 3.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ── ABOUT / ADVANTAGES ─────────────────── */
+  #about {
+    background: var(--ash);
+    border-top: 1px solid var(--border);
+  }
+
+  .about-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+
+  .about-text p {
+    color: rgba(245,240,232,.6);
+    line-height: 1.9;
+    font-size: .95rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .stat-card {
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color .3s, transform .3s;
+    background: rgba(255,255,255,.01);
+  }
+  .stat-card::before {
+    content:'';
+    position:absolute;
+    top:0; left:0; right:0; height:1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    transform: scaleX(0);
+    transition: transform .5s ease;
+  }
+  .stat-card:hover::before { transform: scaleX(1); }
+  .stat-card:hover { border-color: rgba(201,168,76,.5); transform: translateY(-4px); }
+
+  .stat-num {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: block;
+  }
+  .stat-label {
+    font-size: .7rem;
+    letter-spacing: .2em;
+    color: var(--grey);
+    text-transform: uppercase;
+    margin-top: .3rem;
+    display: block;
+  }
+
+  /* advantages grid */
+  .advantages-grid {
+    max-width: 1200px;
+    margin: 3rem auto 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .adv-card {
+    border: 1px solid var(--border);
+    padding: 2rem;
+    background: linear-gradient(135deg, rgba(255,255,255,.02), transparent);
+    position: relative;
+    overflow: hidden;
+    transition: all .4s cubic-bezier(.4,0,.2,1);
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+  }
+  .adv-card::after {
+    content:'';
+    position: absolute;
+    inset:0;
+    background: radial-gradient(ellipse at center, var(--gold-glow), transparent 70%);
+    opacity: 0;
+    transition: opacity .4s;
+  }
+  .adv-card:hover { border-color: rgba(201,168,76,.5); transform: translateY(-6px); }
+  .adv-card:hover::after { opacity:1; }
+
+  .adv-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .adv-title {
+    font-family: 'Cinzel', serif;
+    font-size: .85rem;
+    letter-spacing: .15em;
+    margin-bottom: .8rem;
+    color: var(--gold);
+  }
+  .adv-text {
+    font-size: .82rem;
+    line-height: 1.7;
+    color: rgba(245,240,232,.55);
+  }
+
+  /* ── SERVICES ─────────────────────────────── */
+  #services {
+    background: var(--ink);
+  }
+
+  .services-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .services-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5px;
+    background: var(--border);
+  }
+
+  .service-card {
+    background: var(--ink);
+    padding: 3rem 2rem;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: background .4s;
+    group: true;
+  }
+  .service-card::before {
+    content:'';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 0;
+    background: linear-gradient(to top, rgba(201,168,76,.08), transparent);
+    transition: height .5s ease;
+  }
+  .service-card:hover::before { height: 100%; }
+  .service-card:hover { background: var(--ash); }
+
+  .service-num {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: rgba(201,168,76,.08);
+    position: absolute;
+    top: 1rem; right: 1.5rem;
+    line-height: 1;
+    transition: color .4s, transform .4s;
+  }
+  .service-card:hover .service-num {
+    color: rgba(201,168,76,.15);
+    transform: scale(1.1);
+  }
+
+  .service-tag {
+    display: inline-block;
+    font-family: 'Cinzel', serif;
+    font-size: .55rem;
+    letter-spacing: .3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    border: 1px solid rgba(201,168,76,.3);
+    padding: .25rem .8rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .service-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: .8rem;
+    line-height: 1.2;
+  }
+
+  .service-desc {
+    font-size: .82rem;
+    line-height: 1.7;
+    color: rgba(245,240,232,.5);
+    margin-bottom: 1.5rem;
+  }
+
+  .service-arrow {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-family: 'Cinzel', serif;
+    font-size: .6rem;
+    letter-spacing: .25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    transition: gap .3s;
+  }
+  .service-card:hover .service-arrow { gap: 1rem; }
+  .service-arrow::after {
+    content: '→';
+    font-size: .9rem;
+  }
+
+  /* ── PORTFOLIO/GALLERY ─────────────────── */
+  #gallery {
+    background: var(--ash);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .gallery-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .gallery-header {
+    max-width: 1200px;
+    margin: 0 auto 3rem;
+  }
+
+  /* Mosaic gallery placeholders */
+  .gallery-mosaic {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(3, 200px);
+    gap: 4px;
+  }
+
+  .g-item {
+    position: relative;
+    overflow: hidden;
+    background: var(--charcoal);
+    cursor: pointer;
+  }
+  .g-item:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+  .g-item:nth-child(4) { grid-column: span 2; }
+  .g-item:nth-child(6) { grid-row: span 2; }
+
+  .g-item .inner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: .5rem;
+    transition: transform .6s cubic-bezier(.4,0,.2,1);
+  }
+  .g-item:hover .inner { transform: scale(1.05); }
+
+  .g-item .overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(10,10,10,.7), rgba(201,168,76,.1));
+    opacity: 0;
+    transition: opacity .4s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .g-item:hover .overlay { opacity:1; }
+
+  .g-style-label {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(.6rem,1.5vw,.75rem);
+    letter-spacing: .3em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  /* Gallery SVG patterns as placeholders */
+  .g-pattern {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+  }
+
+  /* ── BOOKING / CONTACT ──────────────────── */
+  #contact {
+    background: var(--ink);
+    padding: 6rem 2rem;
+  }
+
+  .contact-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: start;
+  }
+
+  .contact-info h2 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.5rem, 4vw, 2.8rem);
+    font-weight: 900;
+    margin-bottom: 1.5rem;
+    line-height: 1.2;
+  }
+
+  .contact-info p {
+    color: rgba(245,240,232,.55);
+    font-size: .88rem;
+    line-height: 1.8;
+    margin-bottom: 2rem;
+  }
+
+  .contact-detail {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+    padding: 1rem;
+    border: 1px solid rgba(201,168,76,.1);
+    transition: border-color .3s, background .3s;
+  }
+  .contact-detail:hover {
+    border-color: rgba(201,168,76,.3);
+    background: var(--gold-glow);
+  }
+  .contact-detail-icon {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    margin-top: .1rem;
+  }
+  .contact-detail-text {
+    font-family: 'Cinzel', serif;
+    font-size: .75rem;
+    letter-spacing: .1em;
+    color: var(--white);
+    line-height: 1.6;
+  }
+  .contact-detail-label {
+    font-size: .6rem;
+    letter-spacing: .3em;
+    color: var(--gold);
+    display: block;
+    margin-bottom: .2rem;
+    text-transform: uppercase;
+  }
+
+  .social-links {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .social-link {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-family: 'Cinzel', serif;
+    font-size: .65rem;
+    letter-spacing: .2em;
+    color: var(--gold);
+    text-decoration: none;
+    border: 1px solid rgba(201,168,76,.3);
+    padding: .6rem 1.2rem;
+    transition: all .3s;
+    text-transform: uppercase;
+  }
+  .social-link:hover {
+    background: var(--gold-glow);
+    border-color: var(--gold);
+    transform: translateY(-2px);
+  }
+
+  /* booking form */
+  .booking-form {
+    border: 1px solid var(--border);
+    padding: 2.5rem;
+    background: linear-gradient(135deg, rgba(255,255,255,.02), transparent);
+    position: relative;
+    overflow: hidden;
+  }
+  .booking-form::before {
+    content:'';
+    position: absolute;
+    top:0; left:0; right:0; height:1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .booking-form h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    letter-spacing: .2em;
+    color: var(--gold);
+    margin-bottom: 2rem;
+    text-transform: uppercase;
+  }
+
+  .form-group {
+    margin-bottom: 1.2rem;
+  }
+  .form-group label {
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-size: .55rem;
+    letter-spacing: .35em;
+    color: var(--grey);
+    text-transform: uppercase;
+    margin-bottom: .5rem;
+  }
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(201,168,76,.2);
+    color: var(--white);
+    padding: .85rem 1rem;
+    font-family: 'Raleway', sans-serif;
+    font-size: .85rem;
+    outline: none;
+    transition: border-color .3s, background .3s;
+    appearance: none;
+  }
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    border-color: var(--gold);
+    background: rgba(201,168,76,.04);
+  }
+  .form-group textarea { height: 100px; resize: none; }
+  .form-group select option { background: var(--ash); }
+  .form-submit {
+    width: 100%;
+    margin-top: .5rem;
+  }
+
+  /* ── MAP ─────────────────────────────────── */
+  #map-section {
+    padding: 0;
+    background: var(--ash);
+    border-top: 1px solid var(--border);
+  }
+
+  .map-header {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 4rem 2rem 2rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .map-header h2 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.5rem,4vw,2.5rem);
+    font-weight: 900;
+  }
+
+  .map-container {
+    width: 100%;
+    height: 450px;
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+  }
+  .map-container iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    filter: grayscale(80%) invert(90%) hue-rotate(180deg) saturate(0.4) contrast(0.9);
+    transition: filter .5s;
+  }
+  .map-container:hover iframe {
+    filter: grayscale(40%) invert(90%) hue-rotate(180deg) saturate(0.6) contrast(0.9);
+  }
+
+  /* ── FOOTER ──────────────────────────────── */
+  footer {
+    background: var(--ink);
+    border-top: 1px solid var(--border);
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+  .footer-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1rem;
+  }
+  .footer-tagline {
+    font-family: 'Cinzel', serif;
+    font-size: .6rem;
+    letter-spacing: .5em;
+    color: var(--grey);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+  .footer-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 1.5rem 0;
+  }
+  .footer-copy {
+    font-size: .7rem;
+    color: rgba(136,136,136,.5);
+    letter-spacing: .1em;
+  }
+
+  /* ── REVEAL ANIMATIONS ──────────────────── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-left {
+    opacity: 0;
+    transform: translateX(-40px);
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .reveal-left.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .reveal-right {
+    opacity: 0;
+    transform: translateX(40px);
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .reveal-right.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* stagger delays */
+  .delay-1 { transition-delay: .1s; }
+  .delay-2 { transition-delay: .2s; }
+  .delay-3 { transition-delay: .3s; }
+  .delay-4 { transition-delay: .4s; }
+  .delay-5 { transition-delay: .5s; }
+
+  /* ── GOLD DIVIDER ─────────────────────── */
+  .gold-divider {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin: 3rem 0;
+  }
+  .gold-divider::before,
+  .gold-divider::after {
+    content:'';
+    flex:1;
+    height:1px;
+    background: linear-gradient(to right, transparent, var(--border));
+  }
+  .gold-divider::after {
+    background: linear-gradient(to left, transparent, var(--border));
+  }
+  .gold-divider-icon {
+    font-size: 1rem;
+    color: var(--gold);
+    opacity: .5;
+  }
+
+  /* ── RESPONSIVE ──────────────────────── */
+  @media (max-width: 900px) {
+    .about-inner { grid-template-columns: 1fr; gap: 3rem; }
+    .contact-inner { grid-template-columns: 1fr; gap: 3rem; }
+    .nav-links, .lang-switcher { display: none; }
+    .hamburger { display: flex; }
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+  }
+
+  @media (max-width: 700px) {
+    .gallery-mosaic {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto;
+    }
+    .g-item:nth-child(1) { grid-column: span 2; grid-row: span 1; }
+    .g-item:nth-child(4) { grid-column: span 1; }
+    .g-item:nth-child(6) { grid-row: span 1; }
+  }
+
+  @media (max-width: 480px) {
+    section { padding: 4rem 1.2rem; }
+    .about-stats { grid-template-columns: 1fr 1fr; }
+    .hero-cta-group { flex-direction: column; align-items: center; }
+    .gallery-mosaic { grid-template-columns: 1fr; }
+    .g-item:nth-child(1) { grid-column: span 1; }
+    .g-item:nth-child(4) { grid-column: span 1; }
+  }
+
+  /* hide all lang content by default, show active */
+  [data-lang] { display: none; }
+  [data-lang].active { display: block; }
+  [data-lang-inline] { display: none; }
+  [data-lang-inline].active { display: inline; }
+
+  /* ── NOISE TEXTURE ───────────────────── */
+  body::after {
+    content:'';
+    position: fixed;
+    inset:0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9990;
+    opacity: .3;
+  }
+
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">4FINGER</div>
+  <div class="loader-subtitle">Tattoo Studio · Prague</div>
+  <div class="loader-line"></div>
+  <div class="loader-years">20 Years of Excellence</div>
+</div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" onclick="closeMobile()" data-nav="about">
+    <span data-lang-inline="cs active">O nás</span>
+    <span data-lang-inline="en">About</span>
+    <span data-lang-inline="de">Über uns</span>
+    <span data-lang-inline="ru">О нас</span>
+  </a>
+  <a href="#services" onclick="closeMobile()" data-nav="services">
+    <span data-lang-inline="cs active">Služby</span>
+    <span data-lang-inline="en">Services</span>
+    <span data-lang-inline="de">Dienste</span>
+    <span data-lang-inline="ru">Услуги</span>
+  </a>
+  <a href="#gallery" onclick="closeMobile()" data-nav="gallery">
+    <span data-lang-inline="cs active">Galerie</span>
+    <span data-lang-inline="en">Gallery</span>
+    <span data-lang-inline="de">Galerie</span>
+    <span data-lang-inline="ru">Галерея</span>
+  </a>
+  <a href="#contact" onclick="closeMobile()" data-nav="contact">
+    <span data-lang-inline="cs active">Kontakt</span>
+    <span data-lang-inline="en">Contact</span>
+    <span data-lang-inline="de">Kontakt</span>
+    <span data-lang-inline="ru">Контакт</span>
+  </a>
+  <div class="mobile-lang">
+    <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('de')">DE</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">4Finger</a>
+  <ul class="nav-links">
+    <li><a href="#about">
+      <span data-lang-inline="cs active">O nás</span>
+      <span data-lang-inline="en">About</span>
+      <span data-lang-inline="de">Über uns</span>
+      <span data-lang-inline="ru">О нас</span>
+    </a></li>
+    <li><a href="#services">
+      <span data-lang-inline="cs active">Služby</span>
+      <span data-lang-inline="en">Services</span>
+      <span data-lang-inline="de">Dienste</span>
+      <span data-lang-inline="ru">Услуги</span>
+    </a></li>
+    <li><a href="#gallery">
+      <span data-lang-inline="cs active">Galerie</span>
+      <span data-lang-inline="en">Gallery</span>
+      <span data-lang-inline="de">Galerie</span>
+      <span data-lang-inline="ru">Галерея</span>
+    </a></li>
+    <li><a href="#contact">
+      <span data-lang-inline="cs active">Kontakt</span>
+      <span data-lang-inline="en">Contact</span>
+      <span data-lang-inline="de">Kontakt</span>
+      <span data-lang-inline="ru">Контакт</span>
+    </a></li>
+  </ul>
+  <div class="lang-switcher">
+    <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('de')">DE</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ══ HERO ════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="particles" id="particles"></div>
+  <div class="deco-line"></div>
+  <div class="deco-line"></div>
+
+  <div class="hero-content" id="heroContent">
+    <div class="hero-eyebrow">
+      <span data-lang-inline="cs active">Praha · Česká republika · Est. 2004</span>
+      <span data-lang-inline="en">Prague · Czech Republic · Est. 2004</span>
+      <span data-lang-inline="de">Prag · Tschechische Republik · Gegr. 2004</span>
+      <span data-lang-inline="ru">Прага · Чехия · Осн. 2004</span>
+    </div>
+    <h1 class="hero-title">4FINGER</h1>
+    <div class="hero-sub">Tattoo Studio</div>
+    <p class="hero-tagline">
+      <span data-lang-inline="cs active">Tetování jako umění. Každý inkoust neseme se ctí, každý motiv tvoříme s vášní a dvaceti lety zkušeností.</span>
+      <span data-lang-inline="en">Tattoo as art. Every ink carried with honor, every motif crafted with passion and twenty years of experience.</span>
+      <span data-lang-inline="de">Tätowierung als Kunst. Jede Tinte mit Ehre getragen, jedes Motiv mit Leidenschaft und zwanzig Jahren Erfahrung erschaffen.</span>
+      <span data-lang-inline="ru">Татуировка как искусство. Каждый штрих несём с честью, каждый мотив создаём со страстью и двадцатью годами опыта.</span>
+    </p>
+    <div class="hero-cta-group">
+      <a href="#contact" class="btn-primary">
+        <span data-lang-inline="cs active">Rezervovat termín</span>
+        <span data-lang-inline="en">Book Appointment</span>
+        <span data-lang-inline="de">Termin buchen</span>
+        <span data-lang-inline="ru">Записаться</span>
+      </a>
+      <a href="#gallery" class="btn-outline">
+        <span data-lang-inline="cs active">Prohlédnout galerii</span>
+        <span data-lang-inline="en">View Gallery</span>
+        <span data-lang-inline="de">Galerie ansehen</span>
+        <span data-lang-inline="ru">Смотреть галерею</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-scroll" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ══ ABOUT / ADVANTAGES ═══════════════════════ -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-text reveal-left">
+      <div class="section-label">
+        <span data-lang-inline="cs active">O studiu</span>
+        <span data-lang-inline="en">About Studio</span>
+        <span data-lang-inline="de">Über das Studio</span>
+        <span data-lang-inline="ru">О студии</span>
+      </div>
+      <h2 class="section-title">
+        <span data-lang-inline="cs active">Umění<br>pod kůží</span>
+        <span data-lang-inline="en">Art<br>beneath skin</span>
+        <span data-lang-inline="de">Kunst<br>unter der Haut</span>
+        <span data-lang-inline="ru">Искусство<br>под кожей</span>
+      </h2>
+
+      <!-- CS -->
+      <div data-lang="cs" class="active">
+        <p>4Finger Tattoo Studio je pražské tetovací studio s 20letou historií. Umělec Kubo Valkowitch vytváří každé tetování jako unikátní kus umění — přizpůsobený přesně vám.</p>
+        <p>Specializujeme se na wide range stylů: od jemné fine-line až po odvážné black & grey, japonské motivy a geometrické vzory. Rezervace na rok 2026 jsou otevřeny.</p>
+      </div>
+      <!-- EN -->
+      <div data-lang="en">
+        <p>4Finger Tattoo Studio is a Prague-based tattoo studio with 20 years of history. Artist Kubo Valkowitch creates each tattoo as a unique piece of art — tailored precisely to you.</p>
+        <p>We specialize in a wide range of styles: from delicate fine-line to bold black & grey, Japanese motifs, and geometric patterns. Bookings for 2026 are now open.</p>
+      </div>
+      <!-- DE -->
+      <div data-lang="de">
+        <p>4Finger Tattoo Studio ist ein Prager Tattoostudio mit 20-jähriger Geschichte. Künstler Kubo Valkowitch schafft jedes Tattoo als einzigartiges Kunstwerk — genau auf Sie zugeschnitten.</p>
+        <p>Wir spezialisieren uns auf eine breite Palette von Stilen: von zarter Fine-Line bis zu kühnem Black & Grey, japanischen Motiven und geometrischen Mustern. Buchungen für 2026 sind jetzt offen.</p>
+      </div>
+      <!-- RU -->
+      <div data-lang="ru">
+        <p>4Finger Tattoo Studio — пражская тату-студия с 20-летней историей. Художник Куbo Валькович создаёт каждую татуировку как уникальное произведение искусства — подобранное лично для вас.</p>
+        <p>Мы специализируемся на широком диапазоне стилей: от деликатной fine-line до смелой black & grey, японских мотивов и геометрических узоров. Запись на 2026 год открыта.</p>
+      </div>
+
+      <div class="about-stats">
+        <div class="stat-card">
+          <span class="stat-num">20+</span>
+          <span class="stat-label">
+            <span data-lang-inline="cs active">Let zkušeností</span>
+            <span data-lang-inline="en">Years exp.</span>
+            <span data-lang-inline="de">Jahre Erfahrung</span>
+            <span data-lang-inline="ru">Лет опыта</span>
+          </span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">4.3★</span>
+          <span class="stat-label">Google</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">4.3K</span>
+          <span class="stat-label">Instagram</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">∞</span>
+          <span class="stat-label">
+            <span data-lang-inline="cs active">Unikátních děl</span>
+            <span data-lang-inline="en">Unique works</span>
+            <span data-lang-inline="de">Einzigartige Werke</span>
+            <span data-lang-inline="ru">Уникальных работ</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADVANTAGES -->
+    <div class="reveal-right">
+      <div class="section-label">
+        <span data-lang-inline="cs active">Proč my</span>
+        <span data-lang-inline="en">Why us</span>
+        <span data-lang-inline="de">Warum wir</span>
+        <span data-lang-inline="ru">Почему мы</span>
+      </div>
+      <div class="advantages-grid" style="margin-top:1rem;grid-template-columns:1fr;">
+
+        <div class="adv-card delay-1">
+          <span class="adv-icon">⚡</span>
+          <div class="adv-title">
+            <span data-lang-inline="cs active">20 let zkušeností</span>
+            <span data-lang-inline="en">20 years of experience</span>
+            <span data-lang-inline="de">20 Jahre Erfahrung</span>
+            <span data-lang-inline="ru">20 лет опыта</span>
+          </div>
+          <p class="adv-text">
+            <span data-lang-inline="cs active">Dvě dekády praxe v oboru. Tisíce spokojených klientů z celého světa.</span>
+            <span data-lang-inline="en">Two decades of craft. Thousands of satisfied clients from around the world.</span>
+            <span data-lang-inline="de">Zwei Jahrzehnte Handwerk. Tausende zufriedener Kunden aus aller Welt.</span>
+            <span data-lang-inline="ru">Два десятилетия мастерства. Тысячи довольных клиентов со всего мира.</span>
+          </p>
+        </div>
+
+        <div class="adv-card delay-2">
+          <span class="adv-icon">🎨</span>
+          <div class="adv-title">
+            <span data-lang-inline="cs active">Individuální přístup</span>
+            <span data-lang-inline="en">Individual approach</span>
+            <span data-lang-inline="de">Individueller Ansatz</span>
+            <span data-lang-inline="ru">Индивидуальный подход</span>
+          </div>
+          <p class="adv-text">
+            <span data-lang-inline="cs active">Každý návrh je tvořen na míru. Žádné copy-paste vzory — jen originální tvorba.</span>
+            <span data-lang-inline="en">Every design is custom-made. No copy-paste patterns — only original creation.</span>
+            <span data-lang-inline="de">Jedes Design ist maßgefertigt. Keine Copy-Paste-Muster — nur originelle Kreation.</span>
+            <span data-lang-inline="ru">Каждый дизайн создаётся индивидуально. Никаких шаблонов — только оригинальное творчество.</span>
+          </p>
+        </div>
+
+        <div class="adv-card delay-3">
+          <span class="adv-icon">🛡️</span>
+          <div class="adv-title">
+            <span data-lang-inline="cs active">Hygiena & bezpečnost</span>
+            <span data-lang-inline="en">Hygiene & Safety</span>
+            <span data-lang-inline="de">Hygiene & Sicherheit</span>
+            <span data-lang-inline="ru">Гигиена и безопасность</span>
+          </div>
+          <p class="adv-text">
+            <span data-lang-inline="cs active">Nejvyšší standardy hygieny, sterilní vybavení, profesionální podmínky.</span>
+            <span data-lang-inline="en">Highest hygiene standards, sterile equipment, professional conditions.</span>
+            <span data-lang-inline="de">Höchste Hygienestandards, sterile Ausrüstung, professionelle Bedingungen.</span>
+            <span data-lang-inline="ru">Высочайшие стандарты гигиены, стерильное оборудование, профессиональные условия.</span>
+          </p>
+        </div>
+
+        <div class="adv-card delay-4">
+          <span class="adv-icon">💬</span>
+          <div class="adv-title">
+            <span data-lang-inline="cs active">Konzultace zdarma</span>
+            <span data-lang-inline="en">Free Consultation</span>
+            <span data-lang-inline="de">Kostenlose Beratung</span>
+            <span data-lang-inline="ru">Бесплатная консультация</span>
+          </div>
+          <p class="adv-text">
+            <span data-lang-inline="cs active">Každý projekt začíná bezplatnou konzultací. Návrh diskutujeme do nejmenšího detailu.</span>
+            <span data-lang-inline="en">Every project starts with a free consultation. We discuss the design down to the smallest detail.</span>
+            <span data-lang-inline="de">Jedes Projekt beginnt mit einer kostenlosen Beratung. Wir besprechen das Design bis ins kleinste Detail.</span>
+            <span data-lang-inline="ru">Каждый проект начинается с бесплатной консультации. Обсуждаем дизайн до мельчайших деталей.</span>
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SERVICES ══════════════════════════════════ -->
+<section id="services">
+  <div class="services-inner">
+    <div class="services-header reveal">
+      <div>
+        <div class="section-label">
+          <span data-lang-inline="cs active">Naše služby</span>
+          <span data-lang-inline="en">Our Services</span>
+          <span data-lang-inline="de">Unsere Dienste</span>
+          <span data-lang-inline="ru">Наши услуги</span>
+        </div>
+        <h2 class="section-title">
+          <span data-lang-inline="cs active">Co nabízíme</span>
+          <span data-lang-inline="en">What we offer</span>
+          <span data-lang-inline="de">Was wir anbieten</span>
+          <span data-lang-inline="ru">Что мы предлагаем</span>
+        </h2>
+      </div>
+    </div>
+
+    <div class="services-grid">
+
+      <!-- Service 1 -->
+      <div class="service-card reveal delay-1">
+        <span class="service-num">01</span>
+        <span class="service-tag">Fine Line</span>
+        <h3 class="service-title">
+          <span data-lang-inline="cs active">Jemná linie</span>
+          <span data-lang-inline="en">Fine Line</span>
+          <span data-lang-inline="de">Feine Linie</span>
+          <span data-lang-inline="ru">Тонкая линия</span>
+        </h3>
+        <p class="service-desc">
+          <span data-lang-inline="cs active">Precizní, jemné linky s minimalistickým výsledkem. Ideální pro elegantní a diskrétní motivy.</span>
+          <span data-lang-inline="en">Precise, delicate lines with a minimalist result. Ideal for elegant and discreet motifs.</span>
+          <span data-lang-inline="de">Präzise, zarte Linien mit minimalistischem Ergebnis. Ideal für elegante und diskrete Motive.</span>
+          <span data-lang-inline="ru">Точные, тонкие линии с минималистичным результатом. Идеально для элегантных и деликатных мотивов.</span>
+        </p>
+        <div class="service-arrow">
+          <span data-lang-inline="cs active">Více info</span>
+          <span data-lang-inline="en">Learn more</span>
+          <span data-lang-inline="de">Mehr erfahren</span>
+          <span data-lang-inline="ru">Подробнее</span>
+        </div>
+      </div>
+
+      <!-- Service 2 -->
+      <div class="service-card reveal delay-2">
+        <span class="service-num">02</span>
+        <span class="service-tag">Black & Grey</span>
+        <h3 class="service-title">
+          <span data-lang-inline="cs active">Černobílá realistika</span>
+          <span data-lang-inline="en">Black & Grey Realism</span>
+          <span data-lang-inline="de">Schwarz-Weiß Realismus</span>
+          <span data-lang-inline="ru">Чёрно-белый реализм</span>
+        </h3>
+        <p class="service-desc">
+          <span data-lang-inline="cs active">Hluboké stíny, kontrasty a realismus v klasické černobílé paletě pro nadčasové výsledky.</span>
+          <span data-lang-inline="en">Deep shadows, contrasts, and realism in the classic black-and-white palette for timeless results.</span>
+          <span data-lang-inline="de">Tiefe Schatten, Kontraste und Realismus in der klassischen Schwarz-Weiß-Palette für zeitlose Ergebnisse.</span>
+          <span data-lang-inline="ru">Глубокие тени, контрасты и реализм в классической чёрно-белой палитре для вневременных результатов.</span>
+        </p>
+        <div class="service-arrow">
+          <span data-lang-inline="cs active">Více info</span>
+          <span data-lang-inline="en">Learn more</span>
+          <span data-lang-inline="de">Mehr erfahren</span>
+          <span data-lang-inline="ru">Подробнее</span>
+        </div>
+      </div>
+
+      <!-- Service 3 -->
+      <div class="service-card reveal delay-3">
+        <span class="service-num">03</span>
+        <span class="service-tag">Japanese</span>
+        <h3 class="service-title">
+          <span data-lang-inline="cs active">Japonský styl</span>
+          <span data-lang-inline="en">Japanese Style</span>
+          <span data-lang-inline="de">Japanischer Stil</span>
+          <span data-lang-inline="ru">Японский стиль</span>
+        </h3>
+        <p class="service-desc">
+          <span data-lang-inline="cs active">Tradiční i moderní japonská ikonografie — draci, kapři koi, chryzantémy a vlny.</span>
+          <span data-lang-inline="en">Traditional and modern Japanese iconography — dragons, koi fish, chrysanthemums, and waves.</span>
+          <span data-lang-inline="de">Traditionelle und moderne japanische Ikonografie — Drachen, Koi-Fische, Chrysanthemen und Wellen.</span>
+          <span data-lang-inline="ru">Традиционная и современная японская иконография — драконы, карпы кои, хризантемы и волны.</span>
+        </p>
+        <div class="service-arrow">
+          <span data-lang-inline="cs active">Více info</span>
+          <span data-lang-inline="en">Learn more</span>
+          <span data-lang-inline="de">Mehr erfahren</span>
+          <span data-lang-inline="ru">Подробнее</span>
+        </div>
+      </div>
+
+      <!-- Service 4 -->
+      <div class="service-card reveal delay-4">
+        <span class="service-num">04</span>
+        <span class="service-tag">Geometric</span>
+        <h3 class="service-title">
+          <span data-lang-inline="cs active">Geometrie & Dotwork</span>
+          <span data-lang-inline="en">Geometry & Dotwork</span>
+          <span data-lang-inline="de">Geometrie & Dotwork</span>
+          <span data-lang-inline="ru">Геометрия и Dotwork</span>
+        </h3>
+        <p class="service-desc">
+          <span data-lang-inline="cs active">Matematická přesnost v tečkované technice. Mandaly, sacred geometry a ornamentální vzory.</span>
+          <span data-lang-inline="en">Mathematical precision in dot technique. Mandalas, sacred geometry and ornamental patterns.</span>
+          <span data-lang-inline="de">Mathematische Präzision in Punkttechnik. Mandalas, Sacred Geometry und ornamentale Muster.</span>
+          <span data-lang-inline="ru">Математическая точность в точечной технике. Мандалы, сакральная геометрия и орнаментальные узоры.</span>
+        </p>
+        <div class="service-arrow">
+          <span data-lang-inline="cs active">Více info</span>
+          <span data-lang-inline="en">Learn more</span>
+          <span data-lang-inline="de">Mehr erfahren</span>
+          <span data-lang-inline="ru">Подробнее</span>
+        </div>
+      </div>
+
+      <!-- Service 5 -->
+      <div class="service-card reveal delay-2">
+        <span class="service-num">05</span>
+        <span class="service-tag">Cover-Up</span>
+        <h3 class="service-title">
+          <span data-lang-inline="cs active">Přetatování</span>
+          <span data-lang-inline="en">Cover-Up</span>
+          <span data-lang-inline="de">Übertatowierung</span>
+          <span data-lang-inline="ru">Перекрытие</span>
+        </h3>
+        <p class="service-desc">
+          <span data-lang-inline="cs active">Transformujeme staré nebo nevydařené tetování v nové umělecké dílo. Každý případ individuálně.</span>
+          <span data-lang-inline="en">We transform old or failed tattoos into new works of art. Each case handled individually.</span>
+          <span data-lang-inline="de">Wir verwandeln alte oder misslungene Tattoos in neue Kunstwerke. Jeder Fall wird individuell behandelt.</span>
+          <span data-lang-inline="ru">Преобразуем старые или неудачные татуировки в новые произведения искусства. Каждый случай индивидуально.</span>
+        </p>
+        <div class="service-arrow">
+          <span data-lang-inline="cs active">Více info</span>
+          <span data-lang-inline="en">Learn more</span>
+          <span data-lang-inline="de">Mehr erfahren</span>
+          <span data-lang-inline="ru">Подробнее</span>
+        </div>
+      </div>
+
+      <!-- Service 6 -->
+      <div class="service-card reveal delay-3">
+        <span class="service-num">06</span>
+        <span class="service-tag">Custom</span>
+        <h3 class="service-title">
+          <span data-lang-inline="cs active">Vlastní návrh</span>
+          <span data-lang-inline="en">Custom Design</span>
+          <span data-lang-inline="de">Eigenes Design</span>
+          <span data-lang-inline="ru">Авторский дизайн</span>
+        </h3>
+        <p class="service-desc">
+          <span data-lang-inline="cs active">Váš nápad, naše realizace. Pracujeme s vaší vizí a vytváříme jedinečný design, který neexistuje nikde jinde.</span>
+          <span data-lang-inline="en">Your idea, our execution. We work with your vision and create a unique design that exists nowhere else.</span>
+          <span data-lang-inline="de">Ihre Idee, unsere Umsetzung. Wir arbeiten mit Ihrer Vision und schaffen ein einzigartiges Design, das es nirgendwo sonst gibt.</span>
+          <span data-lang-inline="ru">Ваша идея, наша реализация. Работаем с вашим видением и создаём уникальный дизайн, которого нет нигде больше.</span>
+        </p>
+        <div class="service-arrow">
+          <span data-lang-inline="cs active">Více info</span>
+          <span data-lang-inline="en">Learn more</span>
+          <span data-lang-inline="de">Mehr erfahren</span>
+          <span data-lang-inline="ru">Подробнее</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ GALLERY ════════════════════════════════════ -->
+<section id="gallery">
+  <div class="gallery-inner">
+    <div class="gallery-header reveal">
+      <div class="section-label">
+        <span data-lang-inline="cs active">Portfolio</span>
+        <span data-lang-inline="en">Portfolio</span>
+        <span data-lang-inline="de">Portfolio</span>
+        <span data-lang-inline="ru">Портфолио</span>
+      </div>
+      <h2 class="section-title">
+        <span data-lang-inline="cs active">Naše práce</span>
+        <span data-lang-inline="en">Our Work</span>
+        <span data-lang-inline="de">Unsere Arbeiten</span>
+        <span data-lang-inline="ru">Наши работы</span>
+      </h2>
+      <p style="color:rgba(245,240,232,.4);font-size:.82rem;margin-top:.5rem;max-width:500px;">
+        <span data-lang-inline="cs active">Ukázky z naší tvorby. Sledujte nás na Instagramu @4finger.tattoo pro více inspirace.</span>
+        <span data-lang-inline="en">Samples from our work. Follow us on Instagram @4finger.tattoo for more inspiration.</span>
+        <span data-lang-inline="de">Proben aus unserer Arbeit. Folgen Sie uns auf Instagram @4finger.tattoo für mehr Inspiration.</span>
+        <span data-lang-inline="ru">Примеры наших работ. Следите за нами в Instagram @4finger.tattoo для большего вдохновения.</span>
+      </p>
+    </div>
+
+    <!-- Gallery mosaic with SVG art placeholders -->
+    <div class="gallery-mosaic">
+
+      <!-- Item 1: Large - Fine Line -->
+      <div class="g-item reveal">
+        <div class="inner">
+          <svg class="g-pattern" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="400" fill="#1a1a1a"/>
+            <!-- Fine line rose -->
+            <g stroke="#c9a84c" stroke-width="0.6" fill="none" opacity="0.6">
+              <circle cx="200" cy="160" r="40"/>
+              <circle cx="200" cy="160" r="55"/>
+              <circle cx="200" cy="160" r="70"/>
+              <path d="M200,120 C220,130 235,145 240,160 C235,175 220,190 200,200 C180,190 165,175 160,160 C165,145 180,130 200,120Z"/>
+              <path d="M180,140 Q200,100 220,140"/>
+              <path d="M175,160 Q200,200 225,160"/>
+              <line x1="200" y1="200" x2="200" y2="270"/>
+              <path d="M185,230 Q200,220 210,230 Q200,240 185,230"/>
+              <path d="M175,250 Q200,240 220,250 Q200,265 175,250"/>
+            </g>
+            <text x="200" y="310" text-anchor="middle" fill="#c9a84c" font-family="serif" font-size="11" opacity="0.5" letter-spacing="5">FINE LINE</text>
+          </svg>
+          <div class="overlay">
+            <span class="g-style-label">Fine Line Rose</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 2: Black & Grey -->
+      <div class="g-item reveal delay-1">
+        <div class="inner">
+          <svg class="g-pattern" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="200" height="200" fill="#181818"/>
+            <g fill="none" stroke="#888" stroke-width="0.8" opacity="0.7">
+              <path d="M100,30 C130,50 150,80 145,110 C140,140 120,160 100,170 C80,160 60,140 55,110 C50,80 70,50 100,30Z"/>
+              <path d="M100,50 C120,65 135,85 130,108 C125,130 112,148 100,155 C88,148 75,130 70,108 C65,85 80,65 100,50Z" stroke="#aaa"/>
+              <path d="M100,70 C112,80 120,95 118,110 C115,124 108,135 100,140 C92,135 85,124 82,110 C80,95 88,80 100,70Z" stroke="#ccc"/>
+            </g>
+            <text x="100" y="185" text-anchor="middle" fill="#666" font-family="serif" font-size="8" letter-spacing="3">BLACK & GREY</text>
+          </svg>
+          <div class="overlay">
+            <span class="g-style-label">Black & Grey</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 3: Japanese -->
+      <div class="g-item reveal delay-2">
+        <div class="inner">
+          <svg class="g-pattern" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="200" height="200" fill="#151515"/>
+            <!-- Wave pattern -->
+            <g stroke="#c9a84c" stroke-width="0.8" fill="none" opacity="0.5">
+              <path d="M10,80 Q30,60 50,80 Q70,100 90,80 Q110,60 130,80 Q150,100 170,80 Q190,60 210,80"/>
+              <path d="M10,100 Q30,80 50,100 Q70,120 90,100 Q110,80 130,100 Q150,120 170,100 Q190,80 210,100"/>
+              <path d="M10,120 Q30,100 50,120 Q70,140 90,120 Q110,100 130,120 Q150,140 170,120 Q190,100 210,120"/>
+            </g>
+            <!-- Dragon silhouette -->
+            <g stroke="#e8c870" stroke-width="1" fill="none" opacity="0.6">
+              <path d="M40,140 Q60,100 100,80 Q140,60 160,80 Q170,90 165,100 Q150,110 130,100 Q120,95 110,110 Q100,130 90,150"/>
+              <path d="M100,80 Q105,70 115,75"/>
+              <path d="M120,85 Q115,75 125,72"/>
+            </g>
+            <text x="100" y="185" text-anchor="middle" fill="#c9a84c" font-family="serif" font-size="8" letter-spacing="3" opacity="0.5">JAPANESE</text>
+          </svg>
+          <div class="overlay">
+            <span class="g-style-label">Japanese</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 4: Geometric (wide) -->
+      <div class="g-item reveal delay-1">
+        <div class="inner">
+          <svg class="g-pattern" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="200" fill="#161616"/>
+            <!-- Mandala -->
+            <g transform="translate(200,100)" stroke="#c9a84c" stroke-width="0.7" fill="none" opacity="0.6">
+              <circle r="80"/><circle r="60"/><circle r="40"/><circle r="20"/>
+              <line x1="-80" y1="0" x2="80" y2="0"/>
+              <line x1="0" y1="-80" x2="0" y2="80"/>
+              <line x1="-56" y1="-56" x2="56" y2="56"/>
+              <line x1="56" y1="-56" x2="-56" y2="56"/>
+              <polygon points="0,-60 52,-30 52,30 0,60 -52,30 -52,-30"/>
+              <polygon points="0,60 -52,30 -52,-30 0,-60 52,-30 52,30"/>
+            </g>
+            <text x="200" y="190" text-anchor="middle" fill="#c9a84c" font-family="serif" font-size="8" letter-spacing="3" opacity="0.4">GEOMETRIC · MANDALA</text>
+          </svg>
+          <div class="overlay">
+            <span class="g-style-label">Geometric Mandala</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 5: Dotwork -->
+      <div class="g-item reveal delay-3">
+        <div class="inner">
+          <svg class="g-pattern" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="200" height="200" fill="#171717"/>
+            <g fill="#c9a84c" opacity="0.5">
+              <!-- dotwork triangle -->
+              <circle cx="100" cy="40" r="1.5"/>
+              <circle cx="85" cy="65" r="1.2"/><circle cx="100" cy="65" r="1.5"/><circle cx="115" cy="65" r="1.2"/>
+              <circle cx="72" cy="90" r="1"/><circle cx="86" cy="90" r="1.3"/><circle cx="100" cy="90" r="1.5"/><circle cx="114" cy="90" r="1.3"/><circle cx="128" cy="90" r="1"/>
+              <circle cx="60" cy="115" r="0.8"/><circle cx="73" cy="115" r="1.1"/><circle cx="86" cy="115" r="1.3"/><circle cx="100" cy="115" r="1.5"/><circle cx="114" cy="115" r="1.3"/><circle cx="127" cy="115" r="1.1"/><circle cx="140" cy="115" r="0.8"/>
+              <circle cx="50" cy="140" r="0.6"/><circle cx="63" cy="140" r="0.9"/><circle cx="76" cy="140" r="1.1"/><circle cx="89" cy="140" r="1.3"/><circle cx="100" cy="140" r="1.5"/><circle cx="111" cy="140" r="1.3"/><circle cx="124" cy="140" r="1.1"/><circle cx="137" cy="140" r="0.9"/><circle cx="150" cy="140" r="0.6"/>
+            </g>
+            <text x="100" y="170" text-anchor="middle" fill="#c9a84c" font-family="serif" font-size="8" letter-spacing="3" opacity="0.4">DOTWORK</text>
+          </svg>
+          <div class="overlay">
+            <span class="g-style-label">Dotwork</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 6: Custom (tall) -->
+      <div class="g-item reveal delay-2">
+        <div class="inner">
+          <svg class="g-pattern" viewBox="0 0 200 400" xmlns="http://www.w3.org/2000/svg">
+            <rect width="200" height="400" fill="#141414"/>
+            <!-- Sleeve concept -->
+            <g stroke="#c9a84c" stroke-width="0.6" fill="none" opacity="0.5">
+              <path d="M60,50 Q100,30 140,50 Q160,70 150,100 Q140,130 120,150 Q100,170 100,200 Q100,230 90,260 Q80,290 70,320 Q60,350 80,370"/>
+              <path d="M100,200 Q120,220 130,250 Q140,280 150,310 Q155,340 140,365"/>
+              <!-- decorative elements -->
+              <circle cx="100" cy="100" r="25"/>
+              <path d="M80,100 Q100,80 120,100 Q100,120 80,100"/>
+              <circle cx="100" cy="100" r="8"/>
+              <!-- waves at bottom -->
+              <path d="M40,320 Q65,305 90,320 Q115,335 140,320 Q165,305 185,320"/>
+              <path d="M40,340 Q65,325 90,340 Q115,355 140,340 Q165,325 185,340"/>
+            </g>
+            <text x="100" y="390" text-anchor="middle" fill="#c9a84c" font-family="serif" font-size="8" letter-spacing="3" opacity="0.4">CUSTOM SLEEVE</text>
+          </svg>
+          <div class="overlay">
+            <span class="g-style-label">Custom Sleeve</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 7: Realism -->
+      <div class="g-item reveal delay-4">
+        <div class="inner">
+          <svg class="g-pattern" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="200" height="200" fill="#181818"/>
+            <g stroke="#aaa" stroke-width="0.5" fill="none" opacity="0.6">
+              <!-- Eye realism sketch -->
+              <path d="M40,100 Q70,70 100,68 Q130,70 160,100 Q130,132 100,133 Q70,132 40,100Z"/>
+              <ellipse cx="100" cy="100" rx="22" ry="22"/>
+              <ellipse cx="100" cy="100" rx="12" ry="12" fill="#333" stroke="#555"/>
+              <circle cx="108" cy="93" r="4" fill="#fff" stroke="none" opacity="0.8"/>
+              <path d="M40,97 Q100,80 160,97"/>
+              <!-- lashes top -->
+              <line x1="60" y1="84" x2="55" y2="72"/>
+              <line x1="75" y1="76" x2="72" y2="64"/>
+              <line x1="90" y1="72" x2="88" y2="60"/>
+              <line x1="105" y1="70" x2="104" y2="58"/>
+              <line x1="120" y1="73" x2="120" y2="61"/>
+              <line x1="134" y1="78" x2="136" y2="66"/>
+              <line x1="146" y1="86" x2="150" y2="75"/>
+            </g>
+            <text x="100" y="185" text-anchor="middle" fill="#888" font-family="serif" font-size="8" letter-spacing="3">REALISM</text>
+          </svg>
+          <div class="overlay">
+            <span class="g-style-label">Realism</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="gold-divider reveal" style="max-width:1200px;margin:2rem auto 0;">
+      <div class="gold-divider-icon">✦</div>
+    </div>
+
+    <div style="text-align:center;margin-top:1.5rem;" class="reveal">
+      <a href="https://www.instagram.com/4finger.tattoo/" target="_blank" class="btn-outline">
+        <span data-lang-inline="cs active">Více na Instagramu @4finger.tattoo</span>
+        <span data-lang-inline="en">More on Instagram @4finger.tattoo</span>
+        <span data-lang-inline="de">Mehr auf Instagram @4finger.tattoo</span>
+        <span data-lang-inline="ru">Больше в Instagram @4finger.tattoo</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CONTACT / BOOKING ═════════════════════════ -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="contact-info reveal-left">
+      <div class="section-label">
+        <span data-lang-inline="cs active">Kontakt</span>
+        <span data-lang-inline="en">Contact</span>
+        <span data-lang-inline="de">Kontakt</span>
+        <span data-lang-inline="ru">Контакт</span>
+      </div>
+      <h2>
+        <span data-lang-inline="cs active">Zarezervujte si<br><span style="color:var(--gold)">termín</span></span>
+        <span data-lang-inline="en">Book your<br><span style="color:var(--gold)">appointment</span></span>
+        <span data-lang-inline="de">Buchen Sie Ihren<br><span style="color:var(--gold)">Termin</span></span>
+        <span data-lang-inline="ru">Запишитесь<br><span style="color:var(--gold)">на сеанс</span></span>
+      </h2>
+
+      <p>
+        <span data-lang-inline="cs active">Rezervace pro rok 2026 jsou otevřeny. Napište nám nebo vyplňte formulář a my se vám ozveme.</span>
+        <span data-lang-inline="en">Bookings for 2026 are open. Write to us or fill in the form and we will get back to you.</span>
+        <span data-lang-inline="de">Buchungen für 2026 sind offen. Schreiben Sie uns oder füllen Sie das Formular aus und wir melden uns bei Ihnen.</span>
+        <span data-lang-inline="ru">Запись на 2026 год открыта. Напишите нам или заполните форму, и мы свяжемся с вами.</span>
+      </p>
+
+      <div class="contact-detail">
+        <span class="contact-detail-icon">📍</span>
+        <div>
+          <span class="contact-detail-label">
+            <span data-lang-inline="cs active">Adresa</span>
+            <span data-lang-inline="en">Address</span>
+            <span data-lang-inline="de">Adresse</span>
+            <span data-lang-inline="ru">Адрес</span>
+          </span>
+          <span class="contact-detail-text">Praha, Czech Republic<br>50°04'48.4"N 14°26'55.3"E</span>
+        </div>
+      </div>
+
+      <div class="contact-detail">
+        <span class="contact-detail-icon">📱</span>
+        <div>
+          <span class="contact-detail-label">Instagram</span>
+          <span class="contact-detail-text">@4finger.tattoo</span>
+        </div>
+      </div>
+
+      <div class="contact-detail">
+        <span class="contact-detail-icon">🕐</span>
+        <div>
+          <span class="contact-detail-label">
+            <span data-lang-inline="cs active">Otevírací doba</span>
+            <span data-lang-inline="en">Opening Hours</span>
+            <span data-lang-inline="de">Öffnungszeiten</span>
+            <span data-lang-inline="ru">Часы работы</span>
+          </span>
+          <span class="contact-detail-text">
+            <span data-lang-inline="cs active">Po–Pá: 10:00–20:00<br>So: po dohodě</span>
+            <span data-lang-inline="en">Mon–Fri: 10:00–20:00<br>Sat: by appointment</span>
+            <span data-lang-inline="de">Mo–Fr: 10:00–20:00<br>Sa: nach Vereinbarung</span>
+            <span data-lang-inline="ru">Пн–Пт: 10:00–20:00<br>Сб: по договорённости</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="social-links">
+        <a href="https://www.instagram.com/4finger.tattoo/" target="_blank" class="social-link">
+          ◈ Instagram
+        </a>
+        <a href="https://www.instagram.com/kubo_valkowitch/" target="_blank" class="social-link">
+          ◈ Kubo
+        </a>
+      </div>
+    </div>
+
+    <!-- Booking Form -->
+    <div class="booking-form reveal-right">
+      <h3>
+        <span data-lang-inline="cs active">Rezervační formulář</span>
+        <span data-lang-inline="en">Booking Form</span>
+        <span data-lang-inline="de">Buchungsformular</span>
+        <span data-lang-inline="ru">Форма записи</span>
+      </h3>
+
+      <div class="form-group">
+        <label>
+          <span data-lang-inline="cs active">Jméno</span>
+          <span data-lang-inline="en">Name</span>
+          <span data-lang-inline="de">Name</span>
+          <span data-lang-inline="ru">Имя</span>
+        </label>
+        <input type="text" placeholder="Your name">
+      </div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" placeholder="your@email.com">
+      </div>
+
+      <div class="form-group">
+        <label>
+          <span data-lang-inline="cs active">Styl tetování</span>
+          <span data-lang-inline="en">Tattoo Style</span>
+          <span data-lang-inline="de">Tattoo-Stil</span>
+          <span data-lang-inline="ru">Стиль татуировки</span>
+        </label>
+        <select>
+          <option>Fine Line</option>
+          <option>Black & Grey</option>
+          <option>Japanese</option>
+          <option>Geometric / Dotwork</option>
+          <option>Cover-Up</option>
+          <option>Custom Design</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>
+          <span data-lang-inline="cs active">Popis vašeho nápadu</span>
+          <span data-lang-inline="en">Describe your idea</span>
+          <span data-lang-inline="de">Beschreiben Sie Ihre Idee</span>
+          <span data-lang-inline="ru">Опишите вашу идею</span>
+        </label>
+        <textarea placeholder="Tell us about your tattoo idea..."></textarea>
+      </div>
+
+      <button class="btn-primary form-submit" onclick="submitForm()">
+        <span data-lang-inline="cs active">Odeslat žádost</span>
+        <span data-lang-inline="en">Send Request</span>
+        <span data-lang-inline="de">Anfrage senden</span>
+        <span data-lang-inline="ru">Отправить заявку</span>
+      </button>
+
+      <p style="font-size:.7rem;color:rgba(136,136,136,.5);margin-top:1rem;text-align:center;">
+        <span data-lang-inline="cs active">Odpovídáme do 24 hodin</span>
+        <span data-lang-inline="en">We respond within 24 hours</span>
+        <span data-lang-inline="de">Wir antworten innerhalb von 24 Stunden</span>
+        <span data-lang-inline="ru">Отвечаем в течение 24 часов</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MAP ════════════════════════════════════════ -->
+<div id="map-section">
+  <div class="map-header reveal">
+    <div>
+      <div class="section-label">
+        <span data-lang-inline="cs active">Kde nás najdete</span>
+        <span data-lang-inline="en">Find Us</span>
+        <span data-lang-inline="de">Wo Sie uns finden</span>
+        <span data-lang-inline="ru">Как нас найти</span>
+      </div>
+      <h2>Praha<br><span style="color:var(--gold)">Czech Republic</span></h2>
+    </div>
+    <a href="https://maps.google.com/?q=50.0801059,14.4487033" target="_blank" class="btn-outline" style="flex-shrink:0;">
+      <span data-lang-inline="cs active">Otevřít v Google Maps</span>
+      <span data-lang-inline="en">Open in Google Maps</span>
+      <span data-lang-inline="de">In Google Maps öffnen</span>
+      <span data-lang-inline="ru">Открыть в Google Maps</span>
+    </a>
+  </div>
+  <div class="map-container">
+    <iframe
+      src="https://maps.google.com/maps?q=50.0801059,14.4487033&z=16&output=embed"
+      allowfullscreen=""
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      title="4Finger Tattoo Studio">
+    </iframe>
+  </div>
+</div>
+
+<!-- ══ FOOTER ════════════════════════════════════ -->
+<footer>
+  <div class="footer-logo">4Finger</div>
+  <div class="footer-tagline">Tattoo Studio · Prague · Est. 2004</div>
+  <div class="footer-divider"></div>
+  <div class="footer-copy">
+    © 2026 4Finger Tattoo Studio · @4finger.tattoo · Kubo Valkowitch
+  </div>
+</footer>
+
+<script>
+// ── LOADER ──────────────────────────────────────────
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('out');
+    setTimeout(() => {
+      document.getElementById('loader').style.display = 'none';
+      document.getElementById('heroContent').classList.add('visible');
+    }, 800);
+  }, 2800);
+});
+
+// ── CURSOR ──────────────────────────────────────────
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  cursor.style.left = mouseX + 'px';
+  cursor.style.top = mouseY + 'px';
+});
+
+const animateRing = () => {
+  ringX += (mouseX - ringX) * .12;
+  ringY += (mouseY - ringY) * .12;
+  cursorRing.style.left = ringX + 'px';
+  cursorRing.style.top = ringY + 'px';
+  requestAnimationFrame(animateRing);
+};
+animateRing();
+
+document.querySelectorAll('a,button,.adv-card,.service-card,.stat-card,.g-item,.contact-detail').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '6px';
+    cursor.style.height = '6px';
+    cursorRing.style.width = '55px';
+    cursorRing.style.height = '55px';
+    cursorRing.style.borderColor = 'rgba(201,168,76,.8)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '12px';
+    cursor.style.height = '12px';
+    cursorRing.style.width = '36px';
+    cursorRing.style.height = '36px';
+    cursorRing.style.borderColor = 'var(--gold)';
+  });
+});
+
+// ── PARTICLES ──────────────────────────────────────
+const particleContainer = document.getElementById('particles');
+const createParticle = () => {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random() * 3 + 1;
+  p.style.cssText = `
+    width:${size}px; height:${size}px;
+    left:${Math.random()*100}%;
+    bottom:${Math.random()*30}%;
+    animation-duration:${Math.random()*8+6}s;
+    animation-delay:${Math.random()*10}s;
+  `;
+  particleContainer.appendChild(p);
+  setTimeout(() => p.remove(), 18000);
+};
+for (let i = 0; i < 20; i++) createParticle();
+setInterval(createParticle, 1500);
+
+// ── NAV SCROLL ─────────────────────────────────────
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  nav.classList.toggle('scrolled', window.scrollY > 80);
+});
+
+// ── REVEAL ON SCROLL ──────────────────────────────
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => {
+  revealObserver.observe(el);
+});
+
+// ── LANGUAGE ──────────────────────────────────────
+let currentLang = 'cs';
+
+function setLang(lang) {
+  currentLang = lang;
+  // Update html lang attr
+  document.documentElement.lang = lang;
+  // Show/hide block elements
+  document.querySelectorAll('[data-lang]').forEach(el => {
+    el.classList.toggle('active', el.dataset.lang === lang);
+  });
+  // Show/hide inline elements
+  document.querySelectorAll('[data-lang-inline]').forEach(el => {
+    el.classList.toggle('active', el.dataset.langInline === lang);
+  });
+  // Update lang buttons
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent.toLowerCase() === lang);
+  });
+}
+
+// Init: show CS
+setLang('cs');
+
+// ── MOBILE MENU ───────────────────────────────────
+function toggleMenu() {
+  const menu = document.getElementById('mobileMenu');
+  const hamburger = document.getElementById('hamburger');
+  menu.classList.toggle('open');
+  hamburger.classList.toggle('open');
+}
+
+function closeMobile() {
+  document.getElementById('mobileMenu').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+}
+
+// ── FORM ──────────────────────────────────────────
+function submitForm() {
+  const msgs = {
+    cs: 'Díky! Ozveme se vám do 24 hodin.',
+    en: 'Thank you! We will contact you within 24 hours.',
+    de: 'Danke! Wir melden uns innerhalb von 24 Stunden.',
+    ru: 'Спасибо! Свяжемся с вами в течение 24 часов.'
+  };
+  alert(msgs[currentLang] || msgs.en);
+}
+</script>
+
+</body>
+</html>
